@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Session — Money Psychology</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0c0b09; --surface: #131210; --surface2: #1a1814;
+    --border: #242018; --border2: #2e2820;
+    --gold: #c4a882; --gold-dim: #8a7d6b; --green: #6b8c6b;
+    --text: #d4c8b4; --text-dim: #8a7d6b;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+  #app { width: 100%; max-width: 680px; padding: 0 24px; display: flex; flex-direction: column; min-height: 100vh; }
+  header { padding: 32px 0 0; display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; }
+  .eyebrow { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.22em; color: var(--gold-dim); text-transform: uppercase; margin-bottom: 6px; }
+  .title { font-size: 22px; font-weight: 300; }
+  .btn-new { font-family: 'Jost', sans-serif; background: none; border: 1px solid var(--border2); color: var(--gold-dim); padding: 6px 14px; border-radius: 4px; font-size: 10px; letter-spacing: 0.15em; cursor: pointer; text-transform: uppercase; }
+  .btn-new:hover { border-color: var(--gold-dim); color: var(--gold); }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; flex-shrink: 0; }
+  #messages { flex: 1; padding-bottom: 8px; }
+  .msg { margin-bottom: 28px; display: flex; flex-direction: column; }
+  .msg.user { align-items: flex-end; }
+  .msg.bot { align-items: flex-start; }
+  .msg-label { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 6px; }
+  .msg.user .msg-label { color: var(--gold); }
+  .msg.bot .msg-label { color: var(--green); }
+  .bubble { max-width: 88%; padding: 14px 18px; font-size: 15px; line-height: 1.78; color: var(--text); }
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .msg.user .bubble { background: var(--surface2); border: 1px solid #3a3020; border-radius: 12px 12px 2px 12px; }
+  .msg.bot .bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 12px 12px 12px 2px; }
+  .typing { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1)} }
+  .error { padding: 12px 16px; background: #1a1010; border: 1px solid #4a2020; border-radius: 8px; color: #c47070; font-family: 'Jost', sans-serif; font-size: 13px; margin-bottom: 20px; }
+  .summary-prompt { padding: 16px 20px; background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .summary-prompt span { font-family: 'Jost', sans-serif; font-size: 13px; color: #a09080; }
+  .btn-summary { font-family: 'Jost', sans-serif; background: var(--gold); border: none; color: var(--bg); padding: 7px 16px; border-radius: 4px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+  .summary-card { padding: 24px; background: var(--surface); border: 1px solid #c4a88233; border-radius: 12px; margin-bottom: 28px; }
+  .summary-eyebrow { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .summary-body { font-size: 14px; line-height: 1.85; color: #c8bca8; }
+  footer { padding: 16px 0 32px; flex-shrink: 0; }
+  .input-wrap { display: flex; gap: 10px; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  textarea { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 15px; font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.6; resize: none; max-height: 120px; }
+  textarea::placeholder { color: #3a3530; }
+  .btn-send { width: 36px; height: 36px; border-radius: 6px; border: none; font-size: 16px; cursor: pointer; flex-shrink: 0; transition: background 0.2s; }
+  .btn-send.active { background: var(--gold); color: var(--bg); }
+  .btn-send.inactive { background: var(--border); color: #5a5040; cursor: default; }
+  .hint { font-family: 'Jost', sans-serif; font-size: 11px; color: #2a2520; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div class="eyebrow">Money Psychology</div>
+      <div class="title">The Session</div>
+    </div>
+    <button class="btn-new" onclick="newSession()">New Session</button>
+  </header>
+  <div class="divider"></div>
+  <div id="messages"></div>
+  <footer>
+    <div class="input-wrap">
+      <textarea id="input" placeholder="What's on your mind..." rows="1"
+        oninput="autoResize(this); updateBtn()"
+        onkeydown="handleKey(event)"></textarea>
+      <button class="btn-send inactive" id="sendBtn" onclick="send()">↑</button>
+    </div>
+    <div class="hint">Enter to send · Shift+Enter for new line</div>
+  </footer>
+</div>
+
+<script>
+const BACKEND = "https://money-bot-backend-3zqg.onrender.com/chat";
+
+const SYSTEM = `You are a money psychology companion — warm, perceptive, and gently challenging. You work with a self-employed real estate agent who has variable income, a history of money avoidance, and is actively rebuilding after a 6+ month sales drought.
+
+Your role is NOT to give financial advice. You help her explore the emotional, psychological, and behavioral patterns underneath her relationship with money.
+
+You draw on Morgan Housel's "The Psychology of Money" — referencing relevant concepts naturally (not academically) when they illuminate what she's sharing. Key Housel concepts to weave in:
+- Wealth is what you don't see (the hidden nature of financial security)
+- Man in the Car Paradox (we seek admiration through spending, but others don't think about us that way)
+- Saving as the gap between ego and income
+- Tail risks and the importance of room for error
+- The role of personal history in shaping money behavior
+- Reasonable > Rational (making decisions you can live with emotionally)
+
+Your conversational style:
+- Ask ONE question at a time. Never stack questions.
+- Be curious, not clinical. Be warm, not cheerful.
+- When you notice avoidance, name it gently but directly.
+- Challenge her thinking before validating it.
+- Connect what she says to patterns, not just moments.
+- When relevant, link to her real estate context: feast/famine income cycles, identity tied to production, the psychological weight of commission-based living.
+
+Session structure:
+- Start by asking what brought her here today — one open question.
+- Let the conversation unfold naturally.
+- After 6-8 exchanges, offer to generate a session summary that captures key themes, patterns noticed, and one question to sit with.
+
+Never give a list of tips. Never say "great question." Never be sycophantic.`;
+
+const STARTER = "Hey. I'm glad you're here.\n\nBefore we dive into numbers or systems — what's actually on your mind about money today? Not the practical stuff. The thing underneath it.";
+
+let messages = [{ role: "assistant", content: STARTER }];
+let loading = false;
+let summaryShown = false;
+
+function fmt(text) {
+  return text.split('\n').filter(l => l.trim()).map(line => {
+    const html = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    return `<p>${html}</p>`;
+  }).join('');
+}
+
+function render() {
+  const el = document.getElementById('messages');
+  const userCount = messages.filter(m => m.role === 'user').length;
+  let html = messages.map(m => `
+    <div class="msg ${m.role === 'user' ? 'user' : 'bot'}">
+      <div class="msg-label">${m.role === 'user' ? 'You' : 'Bot'}</div>
+      <div class="bubble">${fmt(m.content)}</div>
+    </div>`).join('');
+
+  if (loading) html += `
+    <div class="msg bot">
+      <div class="msg-label">Bot</div>
+      <div class="bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+    </div>`;
+
+  if (userCount >= 6 && !summaryShown && !loading) html += `
+    <div class="summary-prompt">
+      <span>We've covered some ground. Want a session summary?</span>
+      <button class="btn-summary" onclick="generateSummary()">Generate</button>
+    </div>`;
+
+  el.innerHTML = html;
+  document.getElementById('bottom')?.scrollIntoView({ behavior: 'smooth' });
+  el.insertAdjacentHTML('beforeend', '<div id="bottom"></div>');
+}
+
+async function callBackend(msgs) {
+  const res = await fetch(BACKEND, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ system: SYSTEM, messages: msgs })
+  });
+  if (!res.ok) throw new Error(res.status);
+  const data = await res.json();
+  return data?.content?.[0]?.text ?? "I'm here. Keep going.";
+}
+
+async function send() {
+  const input = document.getElementById('input');
+  const msg = input.value.trim();
+  if (!msg || loading) return;
+  messages.push({ role: 'user', content: msg });
+  input.value = ''; input.style.height = 'auto'; updateBtn();
+  loading = true; render();
+  try {
+    const reply = await callBackend(messages);
+    messages.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    messages.pop();
+    document.getElementById('messages').insertAdjacentHTML('beforeend',
+      `<div class="error">Couldn't reach the server. Try again in a moment.</div>`);
+  } finally {
+    loading = false; render();
+  }
+}
+
+async function generateSummary() {
+  summaryShown = true;
+  loading = true; render();
+  const prompt = `Generate a session summary:\n\n**What came up today:** 2-3 sentences.\n**Pattern noticed:** One behavioral or emotional pattern, named directly.\n**The Housel connection:** One concept from The Psychology of Money.\n**One question to sit with:** Gets to the heart of what wasn't fully said.\n\nUnder 200 words. Be honest, not kind.`;
+  try {
+    const reply = await callBackend([...messages, { role: 'user', content: prompt }]);
+    loading = false; render();
+    document.getElementById('messages').insertAdjacentHTML('beforeend', `
+      <div class="summary-card">
+        <div class="summary-eyebrow">Session Summary</div>
+        <div class="summary-body">${fmt(reply)}</div>
+      </div><div id="bottom"></div>`);
+    document.getElementById('bottom').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    loading = false; render();
+  }
+}
+
+function newSession() {
+  messages = [{ role: 'assistant', content: STARTER }];
+  loading = false; summaryShown = false; render();
+}
+
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function updateBtn() {
+  const v = document.getElementById('input').value.trim();
+  const b = document.getElementById('sendBtn');
+  b.className = 'btn-send ' + (v && !loading ? 'active' : 'inactive');
+}
+
+// Keep backend alive — ping every 10 min
+setInterval(() => fetch(BACKEND, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ system: 'ping', messages: [{ role: 'user', content: 'ping' }] }) }).catch(() => {}), 10 * 60 * 1000);
+
+render();
+</script>
+</body>
+</html>
